@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nail Booking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #ffd6e0, #ffc0cb, #fff);
+  color: #b03060;
+}
+
+.container {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+h1 {
+  font-size: 42px;
+}
+
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 25px;
+  background: #ff6f91;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  margin-top: 10px;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #ff4f7b;
+}
+
+.form-box {
+  display: none;
+  background: white;
+  padding: 25px;
+  margin: 30px auto;
+  width: 320px;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+input, select {
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #eee;
+}
+
+label {
+  display: block;
+  text-align: left;
+  margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>💅 Book Your Nail Appointment</h1>
+  <p>Soft glam nails, your way ✨</p>
+  <button onclick="openForm()">Book Now</button>
+
+  <div class="form-box" id="formBox">
+
+    <h3>Your Info</h3>
+    <input type="text" id="name" placeholder="Your Name">
+    <input type="tel" id="phone" placeholder="Phone Number">
+
+    <h3>Select Service</h3>
+    <select id="service">
+      <option value="Basic Gel Manicure">Basic Gel Manicure</option>
+      <option value="Gel-X Extensions">Gel-X Extensions</option>
+      <option value="Gel-X w/ Design">Gel-X w/ Intricate Design</option>
+      <option value="Clear Coat + Cuticle Work">Clear Coat + Cuticle Work</option>
+    </select>
+
+    <h3>Add-ons</h3>
+    <label><input type="checkbox" value="Soak Off ($5)"> Soak Off ($5)</label>
+    <label><input type="checkbox" value="Handmade Charm ($5)"> Handmade Charm ($5)</label>
+    <label><input type="checkbox" value="Intricate Design ($10)"> Intricate Design ($10)</label>
+
+    <h3>Date & Time</h3>
+    <input type="date" id="date">
+    <input type="time" id="time">
+
+    <button onclick="createCalendar()">Confirm Booking</button>
+  </div>
+</div>
+
+<script>
+function openForm() {
+  document.getElementById("formBox").style.display = "block";
+}
+
+function createCalendar() {
+  const name = document.getElementById("name").value;
+  const phone = document.getElementById("phone").value;
+  const service = document.getElementById("service").value;
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+
+  if (!name || !phone || !date || !time) {
+    alert("Please fill out all fields 💕");
+    return;
+  }
+
+  const addons = [];
+  document.querySelectorAll("input[type=checkbox]:checked")
+    .forEach(el => addons.push(el.value));
+
+  const startDate = new Date(date + "T" + time);
+  const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+
+  function formatICS(d) {
+    return d.toISOString().replace(/[-:]/g, "").split(".")[0];
+  }
+
+  const eventDetails = `
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+SUMMARY:Nail Appointment - ${service}
+DESCRIPTION:Client: ${name} | Phone: ${phone} | Add-ons: ${addons.join(", ") || "None"}
+DTSTART:${formatICS(startDate)}
+DTEND:${formatICS(endDate)}
+END:VEVENT
+END:VCALENDAR
+`;
+
+  const blob = new Blob([eventDetails], { type: "text/calendar" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "appointment.ics";
+  link.click();
+}
+</script>
+
+</body>
+</html>
